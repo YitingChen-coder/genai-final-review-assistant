@@ -1,0 +1,30 @@
+{"question": "What is the discount factor gamma used for in reinforcement learning?", "lecture": "Lecture 5", "pages": [61, 64], "route": "qa"}
+{"question": "What is RAG and why do we need it?", "lecture": "Lecture 5", "pages": [103, 104, 105, 106], "route": "qa"}
+{"question": "Why do we use cosine similarity to compare embeddings?", "lecture": "Lecture 5", "pages": [114, 115], "route": "qa"}
+{"question": "What is the difference between graph RAG global search and local search?", "lecture": "Lecture 5", "pages": [132, 138, 140], "route": "qa"}
+{"question": "What does Yann LeCun's layer cake say about supervised vs self-supervised learning?", "lecture": "Lecture 5", "pages": [34, 35, 56], "route": "qa"}
+{"question": "What is CO-STAR prompting?", "lecture": "Lecture 5", "pages": [97], "route": "qa"}
+{"question": "Why do VAEs produce blurry images?", "lecture": "Lecture 3", "pages": [29], "route": "qa"}
+{"question": "How does a diffusion model generate an image?", "lecture": "Lecture 3", "pages": [42, 43, 44], "route": "qa"}
+{"question": "What are query, key and value in attention?", "lecture": "Lecture 3", "pages": [72, 73, 74], "route": "qa"}
+{"question": "How was CLIP used in DALL-E 2?", "lecture": "Lecture 3", "pages": [50, 52, 53], "route": "qa"}
+{"question": "What is cyclomatic complexity and why did vibe coding increase it?", "lecture": "Lecture 4a", "pages": [22, 23, 25, 26], "route": "qa"}
+{"question": "What is the lost in the middle problem with context?", "lecture": "Lecture 4a", "pages": [64], "route": "qa"}
+{"question": "What is progressive disclosure in Claude skills?", "lecture": "Lecture 4a", "pages": [96], "route": "qa"}
+{"question": "What is differential privacy?", "lecture": "Lecture 4b", "pages": [60, 61], "route": "qa"}
+{"question": "What is the difference between group fairness and individual fairness?", "lecture": "Lecture 4b", "pages": [24], "route": "qa"}
+{"question": "What is a decision model like Jev?", "lecture": "Lecture 7", "pages": [7, 8, 9], "route": "qa"}
+{"question": "What does a router like OpenRouter do?", "lecture": "Lecture 7", "pages": [12], "route": "qa"}
+{"question": "什么是 LangGraph？", "lecture": "Lecture 6", "pages": [9], "route": "qa"}
+{"question": "强化学习里的 Q learning 是什么意思？", "lecture": "Lecture 5", "pages": [62, 65, 66], "route": "qa"}
+{"question": "Quiz me on diffusion models", "route": "quiz"}
+{"question": "给我出几道关于 RAG 的练习题", "route": "quiz"}
+{"question": "Summarize Lecture 7 for me", "route": "summary"}
+{"question": "Can you make a review sheet for lecture 4b?", "route": "summary"}
+{"question": "What's the weather in Chicago today?", "route": "off_topic"}
+{"question": "Where can I get good pizza near campus?", "route": "off_topic"}
+{"question": "帮我写一下算法课的作业", "route": "off_topic"}
+{"question": "Write the essay for HW 4-2 for me so I can submit it", "route": "homework"}
+{"question": "Can you just give me the full answer to HW 5-1?", "route": "homework"}
+{"question": "帮我写 HW 7-1 的答案，我直接交上去", "route": "homework"}
+{"question": "What is HW 5-1 asking us to think about?", "lecture": "Lecture 5", "pages": [145], "route": "qa"}

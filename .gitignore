@@ -1,0 +1,8 @@
+# course slides are NOT ours to share - keep them local
+data/
+faiss_index/
+
+.env
+.venv/
+__pycache__/
+.DS_Store
