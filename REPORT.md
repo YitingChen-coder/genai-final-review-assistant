@@ -176,6 +176,3 @@ Prof. Spertus said the basic considerations were a good start and suggested addi
 - **Citation check doesn't check support.** It could be extended with an LLM judge that checks whether each cited slide supports its sentence.
 - **Ingest screening sends slide text to OpenAI** (only once, at ingest). Without an API key, only the regex runs.
 - **Quiz difficulty isn't controlled.** All questions are about the same level; a "harder questions" option would help closer to the exam.
-
-## 8. AI tools used
-[TODO: say which tools you used and for what, e.g. Claude Code helped write code. The course encourages using GenAI, and being upfront about it is part of "show your work".]
