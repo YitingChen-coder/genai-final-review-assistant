@@ -6,3 +6,7 @@ faiss_index/
 .venv/
 __pycache__/
 .DS_Store
+
+# video is on Google Drive, too big for the repo
+*.mp4
+*.mp4*
