@@ -7,6 +7,8 @@ A study helper for MPCS 52700. Load the lecture PDFs, then:
 
 Built with LangGraph + RAG (FAISS) + Streamlit + OpenAI.
 
+**Presentation video:** [Google Drive](https://drive.google.com/file/d/1pntPrjv4R3JvoOrq77KVuvOzXhes1exf/view?usp=drive_link)
+
 ## Setup
 ```bash
 uv venv --python 3.12 .venv        # or python3.12 -m venv .venv
