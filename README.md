@@ -1,5 +1,7 @@
 # GenAI Final Review Assistant
 
+**GitHub:** https://github.com/YitingChen-coder/genai-final-review-assistant
+
 A study helper for MPCS 52700. Load the lecture PDFs, then:
 - **Ask** questions about the course and get answers with slide citations (Lecture X, p.Y)
 - **Quiz me** – multiple choice practice questions for a lecture or topic, auto graded
@@ -9,7 +11,6 @@ Built with LangGraph + RAG (FAISS) + Streamlit + OpenAI.
 
 **Presentation video:** [Google Drive](https://drive.google.com/file/d/1pntPrjv4R3JvoOrq77KVuvOzXhes1exf/view?usp=drive_link)
 
-- **GitHub:** https://github.com/YitingChen-coder/genai-final-review-assistant
 - **Full write-up** (process, all eval numbers, responsible AI): [REPORT.md](REPORT.md)
 - **Slides + script:** [presentation/](presentation/)
 

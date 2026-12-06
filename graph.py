@@ -13,7 +13,7 @@ import os
 import random
 import re
 import time
-from typing import Literal, Optional, TypedDict
+from typing import Any, Literal, Optional, TypedDict
 
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -57,7 +57,8 @@ NOT_FOUND = "I couldn't find this in the lecture slides."
 USAGE = []
 
 
-def call(step, messages, schema=None, temperature=0):
+def call(step, messages, schema=None, temperature=0.0) -> Any:
+    # returns a string, or the pydantic object when a schema is given
     model = MODELS[step] if ROUTER_ON else STRONG
     llm = ChatOpenAI(model=model, temperature=temperature)
     start = time.time()
