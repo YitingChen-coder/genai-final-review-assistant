@@ -1,11 +1,5 @@
-"""Evaluate the assistant on eval/questions.jsonl
-
-part 1 (no API key needed): retrieval
-  - hit@k: is one of the expected slides in the top k results?
-  - off-topic questions: is the best score below MIN_SCORE (so we refuse)?
-part 2 (needs OPENAI_API_KEY): does the classifier pick the right route?
-
-usage: python eval/run_eval.py [--k 4] [--mode hybrid|dense] [--no-llm]
+"""retrieval hit rate + routing accuracy on eval/questions.jsonl
+python eval/run_eval.py [--k 4] [--mode hybrid|dense] [--no-llm]
 """
 import argparse
 import json
@@ -26,7 +20,7 @@ parser.add_argument("--mode", default="hybrid", choices=["hybrid", "dense"])
 parser.add_argument("--no-llm", action="store_true", help="only run the retrieval part")
 args = parser.parse_args()
 
-# ---------- part 1: retrieval ----------
+# part 1: retrieval
 print(f"== retrieval, mode={args.mode} (hit@{args.k}) ==")
 hits = total = 0
 for r in rows:
@@ -57,7 +51,7 @@ print(f"refused: {refused}/{n_off}\n")
 low = [r["question"] for r in rows if r["route"] == "qa" and search(r["question"], k=1, mode=args.mode)[0]["score"] < MIN_SCORE]
 print(f"course questions wrongly below threshold: {len(low)} {low}\n")
 
-# ---------- part 2: routing ----------
+# part 2: routing
 if args.no_llm or not os.getenv("OPENAI_API_KEY"):
     print("no OPENAI_API_KEY, skipping routing eval")
     sys.exit()

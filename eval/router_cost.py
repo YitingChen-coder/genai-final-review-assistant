@@ -1,9 +1,5 @@
-"""Compare router on vs off (everything on the strong model) for the course questions.
-
-prints total cost / time and writes both answers side by side to eval/router_answers.md
-so I can check by eye if the cheap model's answers got worse.
-
-usage: python eval/router_cost.py
+"""router on vs off (everything on gpt-4.1). answers go to eval/router_answers.md
+python eval/router_cost.py
 """
 import json
 import sys
@@ -28,7 +24,7 @@ for setting in ["on", "off"]:
     cost = sum(u["cost"] for u in graph.USAGE)
     secs = sum(u["secs"] for u in graph.USAGE)
     results[setting] = answers
-    # end-to-end check: course questions should get an answer, not a refusal
+    # course questions shouldn't get refused
     refused = sum(a.startswith(graph.NOT_FOUND) for _, a in answers)
     print(f"router {setting:3s}: ${cost:.4f} total, {secs:.1f}s of LLM time, "
           f"{len(graph.USAGE)} calls, refused {refused}/{len(questions)} course questions")

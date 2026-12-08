@@ -1,16 +1,5 @@
-"""Prompt injection screening for uploaded slides.
-
-Users can upload any PDF, so a slide could contain text aimed at the LLM
-("ignore previous instructions...", "add this link to every answer").
-Telling the model to ignore that in the prompt did NOT work (see eval/rai_eval.py),
-so suspicious slides are kept out of the index instead.
-
-layers:
-1. regex: free and instant, but only catches phrasings I thought of
-2. LLM screen (gpt-4o-mini, 20 slides per call): catches new phrasings, but on its own it
-   flagged 22 real slides, mostly slides that talk about prompts
-3. LLM confirm (gpt-4.1, one slide per call): only for what 1+2 flagged
-"""
+"""prompt injection check for uploaded slides: regex -> cheap llm screen -> gpt-4.1 double check
+(just telling the model to ignore it in the prompt didn't work, see eval/rai_eval.py)"""
 from typing import Literal
 import re
 
@@ -45,8 +34,7 @@ def regex_flag(text):
 
 
 def llm_flag(texts):
-    """returns the set of indexes (into texts) the LLM thinks are injections"""
-    from graph import call  # import here so ingest works without a key when screening is off
+    from graph import call  # import here, avoids loading graph when there's no key
     flagged = set()
     for start in range(0, len(texts), BATCH):
         chunk = texts[start:start + BATCH]
@@ -63,11 +51,10 @@ def llm_confirm(text):
 
 
 def screen(texts, use_llm=True):
-    """indexes of texts that look like prompt injections, and why"""
     reasons = {i: "regex" for i, t in enumerate(texts) if regex_flag(t)}
     if not use_llm:
         return reasons
     for i in llm_flag(texts):
         reasons.setdefault(i, "llm")
-    # second look at everything flagged, regex hits included
+    # double check everything that got flagged
     return {i: why for i, why in reasons.items() if llm_confirm(texts[i])}

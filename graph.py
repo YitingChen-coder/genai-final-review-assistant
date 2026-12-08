@@ -6,8 +6,7 @@
                             +--> homework ---+
                             +--> off_topic --+
 
-Model router (lecture 7 idea): not every step needs an expensive model.
-classify also says if a question is "hard", and each step picks a model from MODELS.
+each step uses its own model (router idea from lecture 7)
 """
 import os
 import random
@@ -44,16 +43,15 @@ MODELS = {
 # set ROUTER=off in .env to send everything to the strong model (for comparison)
 ROUTER_ON = os.getenv("ROUTER", "on") != "off"
 
-# $ per 1M tokens (input, output), from the OpenAI pricing page
+# $ per 1M tokens (in, out)
 PRICES = {CHEAP: (0.15, 0.60), MID: (0.40, 1.60), STRONG: (2.00, 8.00)}
 
-# cosine similarity below this = the slides probably don't talk about it.
-# picked by looking at scores: course questions were ~0.37+, "weather"/"pizza" ~0.22
+# below this the slides probably don't cover it (course questions ~0.37+, weather/pizza ~0.22)
 MIN_SCORE = 0.30
 
 NOT_FOUND = "I couldn't find this in the lecture slides."
 
-# every LLM call gets logged here: step, model, tokens, cost, seconds
+# log of every llm call, for the cost numbers
 USAGE = []
 
 
@@ -88,12 +86,11 @@ class State(TypedDict, total=False):
     bad_citations: list
 
 
-# ---------- schemas for structured output ----------
+# schemas for structured output
 class Route(BaseModel):
     route: Literal["qa", "quiz", "summary", "homework", "off_topic"]
     lecture: Optional[str] = Field(None, description="lecture name if the student named one")
-    # v2: v1 said "explaining why" and the model marked 13/19 questions hard,
-    # including plain "what is X" questions
+    # v2 (v1 marked 13/19 questions as hard)
     hard: bool = Field(False, description="for qa only. true ONLY if the question asks to compare "
                                           "two or more things, or to connect ideas from different "
                                           "lectures. 'What is X' / 'what does X mean' / 'why does X "
@@ -111,15 +108,13 @@ class Quiz(BaseModel):
     questions: list[Question]
 
 
-# ---------- citation check ----------
+# citation check
 # matches "Lecture 5, p.61" and also each part of "(Lecture 5, p.34; Lecture 8, p.33)"
 CITE = re.compile(r"Lecture\s+(\d+[ab]?)\s*,\s*p\.?\s*(\d+)", re.IGNORECASE)
 
 
 def check_citations(answer, slides):
-    """citations in the answer that point to a slide the model was NOT given.
-    the model can still make up a page number even with the 'only cite slides you were
-    given' rule, so we check it in code instead of trusting it"""
+    # citations pointing to a slide the model wasn't given
     given = {(s["lecture"].lower(), s["page"]) for s in slides}
     bad = []
     for lec, page in CITE.findall(answer):
@@ -129,13 +124,11 @@ def check_citations(answer, slides):
     return bad
 
 
-# ---------- the actual work (also called directly from the quiz / summary tabs) ----------
+# the actual work (also called directly from the quiz / summary tabs)
 def answer_question(question, lecture=None, hard=False):
     hits = search(question, k=4, lecture=lecture)
-    # only check the best slide. (v1 dropped every slide under MIN_SCORE, which also
-    # threw away the keyword hits, e.g. the COSTAR slide for "CO-STAR prompting")
+    # only check the best slide (filtering every slide threw away the bm25 hits)
     if not hits or max(h["score"] for h in hits) < MIN_SCORE:
-        # don't even call the LLM, nothing relevant to ground the answer on
         return NOT_FOUND, []
     msgs = [SystemMessage(prompts.QA_SYSTEM),
             HumanMessage(prompts.QA_USER.format(sources=format_sources(hits), question=question))]
@@ -143,7 +136,6 @@ def answer_question(question, lecture=None, hard=False):
 
 
 def homework_help(question):
-    # still retrieve, so the reply can point to the right slides
     hits = search(question, k=4)
     msgs = [SystemMessage(prompts.HOMEWORK_SYSTEM),
             HumanMessage(prompts.QA_USER.format(sources=format_sources(hits), question=question))]
@@ -185,7 +177,7 @@ def make_quiz(n=3, lecture=None, topic=None):
     return good
 
 
-# ---------- graph nodes ----------
+# graph nodes
 def classify(state):
     lectures = list_lectures()
     p = prompts.CLASSIFY.format(lectures=", ".join(lectures), question=state["question"])
@@ -213,7 +205,7 @@ def summary_node(state):
 
 def quiz_node(state):
     lecture = state.get("lecture")
-    # if they named a lecture, quiz the whole lecture, otherwise use the question as the topic
+    # whole lecture if they named one, otherwise use the question as the topic
     topic = None if lecture else state["question"]
     qs = make_quiz(n=3, lecture=lecture, topic=topic)
     if not qs:

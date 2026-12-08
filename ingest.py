@@ -1,10 +1,4 @@
-"""Build the FAISS index from data/*.pdf
-
-one chunk = one slide. slides are short anyway and this way the citation
-"Lecture 5, p.12" points to an exact page.
-
-usage: python ingest.py
-"""
+"""python ingest.py -> builds faiss_index/ from data/*.pdf, one chunk per slide"""
 import json
 import os
 
@@ -16,12 +10,12 @@ from langchain_core.documents import Document
 from rag import DATA_DIR, INDEX_DIR, embeddings, lecture_name
 from safety import screen
 
-# section title slides like "PROMPT ENGINEERING 72" have almost no text, skip them
+# skip title slides
 MIN_CHARS = 40
 
 load_dotenv()
 
-# lecture 4a has this watermark on every page, it would make all those slides look similar
+# watermark on every page of lecture 4a
 WATERMARK = "Property of Michael Spertus — Do not distribute"
 
 
@@ -31,7 +25,6 @@ def clean(text):
 
 
 def load_slides():
-    """every slide with real text, from all PDFs in data/"""
     docs = []
     stats = {}
     for pdf in sorted(DATA_DIR.glob("*.pdf")):
@@ -55,7 +48,7 @@ def build():
     if not docs:
         raise SystemExit("no text found, put the lecture PDFs in data/")
 
-    # keep prompt injections out of the index (see safety.py)
+    # prompt injection check (safety.py)
     use_llm = bool(os.getenv("OPENAI_API_KEY"))
     if not use_llm:
         print("no OPENAI_API_KEY: only the regex injection check runs")

@@ -1,4 +1,3 @@
-"""Retrieval part: embeddings + FAISS index over the lecture PDFs."""
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -12,16 +11,13 @@ ROOT = Path(__file__).parent
 DATA_DIR = ROOT / "data"
 INDEX_DIR = ROOT / "faiss_index"
 
-# multilingual model so I can ask in Chinese even though slides are English.
-# it runs locally, so the slides are not sent anywhere when building the index
+# multilingual so chinese questions work too. runs locally
 EMBED_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 # don't let one slide blow up the prompt
 MAX_CHARS = 1200
 
-# hybrid search: dense top-k, plus up to this many extra keyword (BM25) hits.
-# first tried reciprocal rank fusion (RRF), but it pushed the main RAG definition slide
-# out of the top 4. this way the dense results are always kept.
+# bm25 hits added on top of the dense top k (tried RRF first, it lost the main RAG slide)
 EXTRA_KEYWORD_HITS = 2
 
 
@@ -54,7 +50,7 @@ def tokenize(text):
 
 @lru_cache(maxsize=1)
 def all_docs():
-    # docs in the same order as the vectors inside the faiss index
+    # same order as the vectors in faiss
     db = load_index()
     return [db.docstore.search(db.index_to_docstore_id[i]) for i in range(db.index.ntotal)]
 
@@ -65,18 +61,12 @@ def bm25():
 
 
 def search(query, k=4, lecture=None, mode="hybrid"):
-    """slides for the query, each with lecture/page/score.
-
-    mode="dense": top-k by embeddings only
-    mode="hybrid": the same top-k, plus up to EXTRA_KEYWORD_HITS slides that BM25 ranks
-                   highest but embeddings missed (helps with acronyms / exact terms)
-    score is always the cosine similarity, so the refusal threshold means the same thing
-    """
+    # score is always cosine, even for the bm25 hits
     db = load_index()
     docs = all_docs()
     ok = [i for i, d in enumerate(docs) if lecture is None or d.metadata["lecture"] == lecture]
 
-    # the corpus is small (~400 slides) so just score everything
+    # only ~400 slides so just score all of them
     q = np.array(embeddings().embed_query(query))
     vectors = db.index.reconstruct_n(0, db.index.ntotal)
     cosine = vectors @ q
@@ -99,7 +89,6 @@ def search(query, k=4, lecture=None, mode="hybrid"):
 
 
 def lecture_slides(lecture):
-    """all indexed slides of one lecture, in page order (for summary / quiz)"""
     db = load_index()
     docs = [d for d in db.docstore._dict.values() if d.metadata["lecture"] == lecture]
     docs.sort(key=lambda d: d.metadata["page"])
@@ -113,12 +102,12 @@ def list_lectures():
 
 
 def format_sources(hits):
-    # put each slide inside its own tag so the model knows where one ends (delimiters, lecture 5)
+    # delimiters around each slide
     if not hits:
         return "NO_RESULTS"
     parts = []
     for h in hits:
-        # a PDF could contain "</slide>" to break out of the tag and fake instructions
+        # so a pdf can't close the tag itself
         text = re.sub(r"</?\s*slide[^>]*>", "[tag removed]", h["text"], flags=re.IGNORECASE)
         parts.append(f'<slide lecture="{h["lecture"]}" page="{h["page"]}">\n{text}\n</slide>')
     return "\n\n".join(parts)
